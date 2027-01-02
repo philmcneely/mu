@@ -59,9 +59,9 @@ An explicit `false` overrides it. The separate x402 host retains its own
 entry points. These settings do not firewall the server, make published
 content private or disable direct API and reference URLs.
 
-The compact page shows the public briefing and locally stored daily image
-when available. Its
-bounded, tool-free anonymous assistant is enabled by default only when the
+The compact welcome screen centres login and signup below the local time
+and date, without workspace tabs. The daily image and public briefing appear
+when available. The bounded, tool-free anonymous assistant is enabled by default only when the
 configured public origin is micro.mu. Set `MU_PUBLIC_DEMO=true` to explicitly
 enable it on another public instance or `MU_PUBLIC_DEMO=false` to disable it.
 The same setting protects anonymous POSTs; when disabled visitors can log in

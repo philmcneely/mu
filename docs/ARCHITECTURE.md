@@ -397,10 +397,12 @@ between source control, execution and publishing.
 
 `heymicro.org` is the public product website; `micro.mu` is a working
 runtime. The guest Home on every runtime is a useful start page, not a second
-product landing page. Home and the public launcher reuse view navigation,
-launcher tiles, and the same section-card and preview components. Signup and Login belong
+product landing page. Compact public Home has no tabs or global header. It centres login and signup
+with the local clock and optional daily image. Explore Micro discloses the
+other public views and shared footer links. Full public Home and the launcher reuse view navigation,
+launcher tiles, and the same section-card and preview components. On the full dashboard Signup and Login belong
 in the shared header. Runtime navigation must never link to heymicro.org.
-The shared footer contains only About (/about), Privacy (/privacy) and Status (/status).
+The shared footer uses FooterLinks for local information, including About, Privacy and Status.
 Keep local pricing, installation, API and client setup information
 available on self-hosted instances; do not replace machine-readable interfaces
 or account-specific actions with marketing pages.

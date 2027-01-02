@@ -109,7 +109,24 @@ body:has(dialog.ask-panel[open])>.page>header{position:sticky;top:0;z-index:31;b
 }
 </style><dialog id="micro-chat" class="ask-panel" data-ask-panel aria-labelledby="micro-title" hidden><div class="ask-panel-header"><strong id="micro-title">Micro</strong><button type="button" data-ask-close aria-label="Close conversation">` + lineIcon("M6 6l12 12M18 6L6 18") + `</button></div><iframe data-ask-frame title="Micro conversation"></iframe></dialog>`
 	}
-	return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover"><meta name="apple-mobile-web-app-title" content="Micro"><meta name="application-name" content="Micro"><link rel="manifest" href="/manifest.webmanifest"><meta name="referrer" content="no-referrer"><title>` + html.EscapeString(title) + `</title><link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="/mu.css?v=` + stylesVersion + `"><script defer src="/mu.js?v=` + scriptsVersion + `"></script><link rel="apple-touch-icon" href="/icon-192.png"><meta name="theme-color" content="#ffffff"></head><body class="` + pageClass + `">` + recent + navigation + `<div class="page"><header>` + trigger + `<a href="` + brandPath + `" class="brand" aria-label="Micro home">Mu</a><nav class="desktop-navigation" aria-label="Navigation">` + links + `</nav></header><main>` + body + `</main></div>` + assistant + footer + `</body></html>`
+	return documentHTML(title, pageClass, recent+navigation+`<div class="page"><header>`+trigger+`<a href="`+brandPath+`" class="brand" aria-label="Micro home">Mu</a><nav class="desktop-navigation" aria-label="Navigation">`+links+`</nav></header><main>`+body+`</main></div>`+assistant+footer)
+}
+
+// WelcomeHTML keeps the shared document head without workspace navigation.
+func WelcomeHTML(content string, metadata *DiscoveryMetadata) string {
+	var destinations []ViewLink
+	for _, link := range publicViews {
+		if link.Key != "overview" {
+			destinations = append(destinations, link)
+		}
+	}
+	explore := `<details class="welcome-explore"><summary>Explore Micro</summary>` +
+		ActionLinks(destinations) + `<footer aria-label="Site information">` + strings.ReplaceAll(FooterLinks(), " · ", "") + `</footer></details>`
+	return discoveryHead(documentHTML("Micro", "welcome-page", "<main>"+content+explore+"</main>"), metadata)
+}
+
+func documentHTML(title, pageClass, content string) string {
+	return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover"><meta name="apple-mobile-web-app-title" content="Micro"><meta name="application-name" content="Micro"><link rel="manifest" href="/manifest.webmanifest"><meta name="referrer" content="no-referrer"><title>` + html.EscapeString(title) + `</title><link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="/mu.css?v=` + stylesVersion + `"><script defer src="/mu.js?v=` + scriptsVersion + `"></script><link rel="apple-touch-icon" href="/icon-192.png"><meta name="theme-color" content="#ffffff"></head><body class="` + pageClass + `">` + content + `</body></html>`
 }
 
 func lineIcon(shape string) string {

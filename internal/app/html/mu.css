@@ -2511,6 +2511,18 @@ body.root-conversation main:has(.assistant-workspace){padding:var(--space-3) var
  .studio-titles strong{margin-bottom:4px}
 }
 
-.public-start{width:100%;max-width:680px;margin-inline:auto;min-width:0}
+.welcome-page main{width:min(560px,100% - 2 * var(--page-gutter));margin:auto;padding-block:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-bottom))}
+.public-start{width:100%;min-width:0;gap:clamp(16px,3svh,28px)}
+.welcome-explore{text-align:center;margin-top:16px}
+.welcome-explore summary{cursor:pointer;padding:12px;color:var(--text-secondary)}
+.welcome-explore .action-links,.welcome-explore footer{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;padding:8px 0;margin:0}
+.welcome-heading{text-align:center}
+.welcome-heading h1{font-size:1.125rem}
+.welcome-heading time{color:var(--text-secondary)}
+.welcome-heading strong{display:block;color:var(--text-primary);font-size:clamp(2.5rem,min(17vw,9svh),5rem);font-weight:500;letter-spacing:-.055em;line-height:1.2;font-variant-numeric:tabular-nums}
+.welcome-actions{display:flex;align-items:center;justify-content:center;gap:24px}
+.welcome-page .welcome-actions a{display:inline-flex;align-items:center;min-height:44px}
+.public-start .start-image{position:relative;display:block}
+.public-start .start-image span{position:absolute;bottom:10px;left:10px;padding:4px 10px;border-radius:16px;color:white;background:rgb(0 0 0 / 70%);font-size:.8125rem}
 .public-start .start-image img{display:block;width:100%;height:clamp(108px,20vh,210px);object-fit:cover;border-radius:var(--card-radius,12px)}
 .public-start .public-demo{margin-top:0}

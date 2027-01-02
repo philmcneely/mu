@@ -114,6 +114,17 @@ func PublicHandler(w http.ResponseWriter, r *http.Request, hosted bool) {
 
 	metadata := publicHomeMetadata(hosted)
 
+	demo := publicDemoEnabled() && !origin.IsX402Host(r)
+	if view == "overview" && !strings.EqualFold(strings.TrimSpace(settings.Get("MU_PUBLIC_HOME")), "full") {
+		edition, _ := brief.PublicEdition("")
+		src, theme, ok := images.Today()
+		if !ok {
+			src = ""
+		}
+		fmt.Fprint(w, app.WelcomeHTML(welcomeHTML(demo, edition, src, theme), metadata))
+		return
+	}
+
 	title := "Micro · Home"
 	if view != "overview" {
 		title = "Micro · " + tab.label
@@ -122,7 +133,7 @@ func PublicHandler(w http.ResponseWriter, r *http.Request, hosted bool) {
 			metadata.Canonical += "?view=" + view
 		}
 	}
-	fmt.Fprint(w, app.PublicConsoleHTML(title, publicHubHTML(r, view, publicDemoEnabled() && !origin.IsX402Host(r), hosted), metadata, target))
+	fmt.Fprint(w, app.PublicConsoleHTML(title, publicHubHTML(r, view, demo, hosted), metadata, target))
 }
 
 // publicHomeMetadata describes only the public entry point, never a session
@@ -159,17 +170,24 @@ func publicHubHTML(r *http.Request, view string, demo, hosted bool) string {
 	case "feed":
 		return PublicFeedHTML(news.GetFeed(), blog.LatestPreview(""), guestVideoHTML(video.LatestVideos(2)), markets.PublicPreview(), social.UpdatesPreview())
 	default:
-		if !strings.EqualFold(strings.TrimSpace(settings.Get("MU_PUBLIC_HOME")), "full") {
-			edition, _ := brief.PublicEdition("")
-			image := ""
-			if src, theme, ok := images.Today(); ok && strings.HasPrefix(src, "/images/daily/") {
-				image = `<a class="start-image" href="/images" aria-label="Image of the day"><img src="` + html.EscapeString(src) + `?size=thumb" alt="` + html.EscapeString(theme) + `"></a>`
-			}
-			return publicView("overview", `<div class="page-stack guest-start public-start">`+image+`<div class="section-card guest-ask">`+guestAssistant(demo, edition)+`</div>`+briefCard("guest-today", edition)+`</div>`)
-		}
 		public := apps.Public()
 		return guestStartHTML(PublicTiles(public), demo, studioShowcase(public, hosted))
 	}
+}
+
+func welcomeHTML(demo bool, edition brief.Entry, src, theme string) string {
+	image := ""
+	if strings.HasPrefix(src, "/images/daily/") {
+		image = `<a class="start-image" href="/images"><img src="` + html.EscapeString(src) + `?size=thumb" alt="` + html.EscapeString(theme) + `"><span>Image of the day</span></a>`
+	}
+	ask := ""
+	if demo {
+		ask = `<div class="section-card guest-ask">` + guestAssistant(true, edition) + `</div>`
+	}
+	return `<div class="page-stack guest-start public-start">
+<div class="welcome-heading"><h1>Micro</h1><time data-local-clock hidden></time></div>` + image +
+		`<div class="welcome-actions"><a class="btn" href="/login">Log in</a><a href="/signup">Sign up</a></div>` +
+		ask + briefCard("guest-today", edition) + `</div>`
 }
 
 func guestAssistant(demo bool, edition brief.Entry) string {

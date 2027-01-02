@@ -264,8 +264,8 @@ func TestHostedWorkspaceBehindReverseProxy(t *testing.T) {
 	req := httptest.NewRequest(http.MethodGet, "http://127.0.0.1:8080/", nil)
 	w := httptest.NewRecorder()
 	IndexHandler(w, req)
-	if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), "public-app-hub") {
-		t.Fatal("configured hosted origin must show the public hub behind a reverse proxy")
+	if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), "public-start") {
+		t.Fatal("configured hosted origin must show the welcome screen behind a reverse proxy")
 	}
 }
 
@@ -373,6 +373,14 @@ func TestCompactPublicHome(t *testing.T) {
 	body := w.Body.String()
 	if w.Code != 200 || !strings.Contains(body, "data-demo-form") || !strings.Contains(body, `href="/signup"`) {
 		t.Fatal("missing public controls")
+	}
+	if strings.Contains(body, "<nav") || !strings.Contains(body, `<details class="welcome-explore">`) || !strings.Contains(body, "data-local-clock") || !strings.Contains(body, `href="/login"`) {
+		t.Fatal("expected a welcome screen with login and collapsed navigation")
+	}
+	for _, path := range []string{"/?view=feed", "/?view=apps", "/?view=studio", "/?view=kids", "/about", "/privacy", "/status"} {
+		if !strings.Contains(body, `href="`+path+`"`) {
+			t.Errorf("missing public link %s", path)
+		}
 	}
 	for _, id := range []string{"guest-services", "guest-apps", "guest-live", "guest-recent", "guest-showcase"} {
 		if strings.Contains(body, `id="`+id+`"`) {

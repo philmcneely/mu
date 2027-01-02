@@ -3443,3 +3443,26 @@ if (typeof document !== 'undefined') document.querySelectorAll('[data-ai-provide
     }
   });
 });
+
+// Render the visitor's local time without polling the server.
+(() => {
+  if (typeof document === 'undefined') return;
+  const clock = document.querySelector('[data-local-clock]');
+  if (!clock) return;
+  const time = document.createElement('strong');
+  const date = document.createTextNode('');
+  clock.append(time, date);
+  let timer;
+  function update() {
+    clearTimeout(timer);
+    if (document.hidden || !clock.isConnected) return;
+    const now = new Date();
+    time.textContent = now.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
+    date.textContent = now.toLocaleDateString([], {weekday:'long', month:'long', day:'numeric'});
+    clock.dateTime = now.toISOString();
+    clock.hidden = false;
+    timer = setTimeout(update, 60000 - now.getTime() % 60000);
+  }
+  document.addEventListener('visibilitychange', update);
+  update();
+})();

@@ -416,7 +416,21 @@ func testHomeEntryBrowser(t *testing.T) {
 		for _, width := range []int64{320, 390, 1280} {
 			var ok bool
 			if err := chromedp.Run(ctx, emulation.SetDeviceMetricsOverride(width, 820, 1, width < 700), chromedp.Navigate(srv.URL+"/"), chromedp.WaitVisible(selector, chromedp.ByQuery),
-				chromedp.Evaluate(`document.documentElement.scrollWidth<=innerWidth && (location.pathname==='/login'? !document.querySelector('a[href="/signup"],footer'):!!document.querySelector('.public-start') && !document.querySelector('#guest-apps,#guest-services,#guest-live'))`, &ok)); err != nil || !ok {
+				chromedp.Evaluate(`document.documentElement.scrollWidth<=innerWidth && (location.pathname==='/login'? !document.querySelector('a[href="/signup"],footer'):(() => {
+                      const box=document.querySelector('main').getBoundingClientRect();
+                      const menu=document.querySelector('.welcome-explore');
+                      if(!menu || menu.open) return false;
+                      menu.querySelector('summary').click();
+                      const visible=menu.querySelector('footer').offsetHeight>0 &&
+                        menu.querySelector('a[href="/?view=feed"]').offsetHeight>0 &&
+                        document.documentElement.scrollWidth<=innerWidth;
+                      menu.querySelector('summary').click();
+                      if(!visible || menu.open) throw Error('menu visibility or overflow '+document.documentElement.scrollWidth);
+                      return !!document.querySelector('[data-local-clock] strong') &&
+                        !document.querySelector('nav,.view-tabs,#guest-apps,#guest-services,#guest-live') &&
+                        Math.abs(box.left+box.right-innerWidth)<3 &&
+                        (box.height>=innerHeight-48 || Math.abs(box.top+box.bottom-innerHeight)<3);
+                    })())`, &ok)); err != nil || !ok {
 				t.Fatalf("public=%s width=%d: %v", mode, width, err)
 			}
 		}
