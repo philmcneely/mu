@@ -46,7 +46,7 @@ var LoginTemplate = `
 	  <p class="text-muted">or</p>
 	  <button onclick="loginWithPasskey()">Login with Passkey</button>
 	</div>
-	<p class="text-center mt-5"><a href="/signup">Sign up</a> if you don't have an account</p>
+	%s
 
 `
 
@@ -72,13 +72,10 @@ func renderSignupInvite(errHTML, redirectParam, invite string) string {
 	if invite != "" {
 		inviteField = fmt.Sprintf(`<input type="hidden" name="invite" value="%s">`, htmlpkg.EscapeString(invite))
 	}
-	// The button is a template slot, not a search-and-replace on the heading.
-	//
-	// It used to be injected by replacing the literal `<h1>Signup</h1>`, so
-	// rewriting that heading — which happened when these pages were given the
-	// landing's copy — silently deleted Sign up with Google from the page. No
-	// error, no test, nothing in a diff to notice: the replace simply matched
-	// nothing and returned the string unchanged. A slot cannot miss.
+	googleSignup := ""
+	if googleSignupAllowed() {
+		googleSignup = googleButtonHTML("Sign up with Google")
+	}
 	planHint := ""
 	values, _ := url.ParseQuery(strings.TrimPrefix(redirectParam, "?"))
 	for _, tier := range []string{"starter", "pro"} {
@@ -90,7 +87,7 @@ func renderSignupInvite(errHTML, redirectParam, invite string) string {
 	}
 
 	return app.ConsoleHTML("Sign up", fmt.Sprintf(SignupTemplate, redirectParam, planHint,
-		googleButtonHTML("Sign up with Google"), errHTML, app.CaptchaHTML(c), inviteField), nil)
+		googleSignup, errHTML, app.CaptchaHTML(c), inviteField), nil)
 }
 
 // renderRequestInvitePage shows the "request an invite" form that
@@ -301,11 +298,11 @@ func Signup(w http.ResponseWriter, r *http.Request) {
 	// Each form contains a short-lived captcha and optional referral state.
 	w.Header().Set("Cache-Control", "private, no-store")
 	// Thread the invite code through renders so the hidden field persists.
-	invCode := r.URL.Query().Get("invite")
-	if r.Method == "POST" {
-		if v := r.FormValue("invite"); v != "" {
-			invCode = v
-		}
+	invCode := r.FormValue("invite")
+	personal := !origin.PublicHome()
+	if personal && invCode == "" {
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
+		return
 	}
 	// Keep referral state on this request, never shared between visitors.
 	render := func(errHTML, redirectParam string) string {
@@ -318,15 +315,17 @@ func Signup(w http.ResponseWriter, r *http.Request) {
 		redirectParam = "?redirect=" + url.QueryEscape(to)
 	}
 
-	// Invite codes are optional — if one is provided (referral link),
-	// it's consumed after signup for tracking. Signup works without one.
-	// When INVITE_ONLY=true, a valid code IS required.
+	// Public hosts may also accept referrals without requiring an invitation.
 	if auth.InviteOnly() && invCode == "" {
 		renderRequestInvitePage(w, r, "")
 		return
 	}
-	if auth.InviteOnly() && invCode != "" {
+	if (personal || auth.InviteOnly()) && invCode != "" {
 		if err := auth.ValidateInvite(invCode); err != nil {
+			if personal {
+				http.Redirect(w, r, "/login", http.StatusSeeOther)
+				return
+			}
 			w.Write([]byte(render(fmt.Sprintf(`<p class="text-error">%s</p>`, err.Error()), redirectParam)))
 			return
 		}
