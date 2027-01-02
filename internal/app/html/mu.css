@@ -2513,9 +2513,6 @@ body.root-conversation main:has(.assistant-workspace){padding:var(--space-3) var
 
 .welcome-page main{width:min(560px,100% - 2 * var(--page-gutter));margin:auto;padding-block:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-bottom))}
 .public-start{width:100%;min-width:0;gap:clamp(16px,3svh,28px)}
-.welcome-explore{text-align:center;margin-top:16px}
-.welcome-explore summary{cursor:pointer;padding:12px;color:var(--text-secondary)}
-.welcome-explore .action-links,.welcome-explore footer{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;padding:8px 0;margin:0}
 .welcome-heading{text-align:center}
 .welcome-heading h1{font-size:1.125rem}
 .welcome-heading time{color:var(--text-secondary)}

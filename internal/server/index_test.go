@@ -374,13 +374,8 @@ func TestCompactPublicHome(t *testing.T) {
 	if w.Code != 200 || !strings.Contains(body, "data-demo-form") || !strings.Contains(body, `href="/signup"`) {
 		t.Fatal("missing public controls")
 	}
-	if strings.Contains(body, "<nav") || !strings.Contains(body, `<details class="welcome-explore">`) || !strings.Contains(body, "data-local-clock") || !strings.Contains(body, `href="/login"`) {
-		t.Fatal("expected a welcome screen with login and collapsed navigation")
-	}
-	for _, path := range []string{"/?view=feed", "/?view=apps", "/?view=studio", "/?view=kids", "/about", "/privacy", "/status"} {
-		if !strings.Contains(body, `href="`+path+`"`) {
-			t.Errorf("missing public link %s", path)
-		}
+	if strings.Contains(body, "<nav") || strings.Contains(body, "<footer") || strings.Contains(body, "<details") || !strings.Contains(body, "data-local-clock") || !strings.Contains(body, `href="/login"`) {
+		t.Fatal("expected a welcome screen with login and no navigation")
 	}
 	for _, id := range []string{"guest-services", "guest-apps", "guest-live", "guest-recent", "guest-showcase"} {
 		if strings.Contains(body, `id="`+id+`"`) {

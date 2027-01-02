@@ -185,9 +185,9 @@ func welcomeHTML(demo bool, edition brief.Entry, src, theme string) string {
 		ask = `<div class="section-card guest-ask">` + guestAssistant(true, edition) + `</div>`
 	}
 	return `<div class="page-stack guest-start public-start">
-<div class="welcome-heading"><h1>Micro</h1><time data-local-clock hidden></time></div>` + image +
-		`<div class="welcome-actions"><a class="btn" href="/login">Log in</a><a href="/signup">Sign up</a></div>` +
-		ask + briefCard("guest-today", edition) + `</div>`
+<div class="welcome-heading"><h1>Micro</h1><time data-local-clock hidden></time></div>` +
+		briefCard("guest-today", edition) + image + ask +
+		`<div class="welcome-actions"><a class="btn" href="/login">Log in</a><a href="/signup">Sign up</a></div></div>`
 }
 
 func guestAssistant(demo bool, edition brief.Entry) string {

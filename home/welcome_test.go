@@ -21,3 +21,14 @@ func TestWelcomeImage(t *testing.T) {
 		t.Error("caption without an image")
 	}
 }
+
+func TestWelcomeOrder(t *testing.T) {
+	page := welcomeHTML(true, brief.Entry{Text: "A quiet morning."}, "/images/daily/today", "Lake")
+	for _, marker := range []string{"data-local-clock", "A quiet morning.", "Image of the day", "data-demo-form", `href="/login"`, `href="/signup"`} {
+		_, rest, found := strings.Cut(page, marker)
+		if !found {
+			t.Fatalf("missing or misplaced %q", marker)
+		}
+		page = rest
+	}
+}

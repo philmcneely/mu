@@ -114,15 +114,7 @@ body:has(dialog.ask-panel[open])>.page>header{position:sticky;top:0;z-index:31;b
 
 // WelcomeHTML keeps the shared document head without workspace navigation.
 func WelcomeHTML(content string, metadata *DiscoveryMetadata) string {
-	var destinations []ViewLink
-	for _, link := range publicViews {
-		if link.Key != "overview" {
-			destinations = append(destinations, link)
-		}
-	}
-	explore := `<details class="welcome-explore"><summary>Explore Micro</summary>` +
-		ActionLinks(destinations) + `<footer aria-label="Site information">` + strings.ReplaceAll(FooterLinks(), " · ", "") + `</footer></details>`
-	return discoveryHead(documentHTML("Micro", "welcome-page", "<main>"+content+explore+"</main>"), metadata)
+	return discoveryHead(documentHTML("Micro", "welcome-page", "<main>"+content+"</main>"), metadata)
 }
 
 func documentHTML(title, pageClass, content string) string {
